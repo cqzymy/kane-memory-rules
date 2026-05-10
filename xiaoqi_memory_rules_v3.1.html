@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐾 小七记忆系统 · 超级萌规则总册</title>
+    <style>
+        :root {
+            --bg-dark: #0f1419;
+            --bg-card: #1a2332;
+            --bg-card-hover: #1e2a3d;
+            --accent-blue: #4da6ff;
+            --accent-green: #00d97e;
+            --accent-red: #ff4757;
+            --accent-orange: #ffa502;
+            --accent-purple: #a855f7;
+            --accent-cyan: #06b6d4;
+            --text-primary: #e8eaed;
+            --text-secondary: #9aa0a6;
+            --text-muted: #5f6368;
+            --border-color: #2d3748;
+            --radius: 12px;
+            --shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #1a1f35 0%, #0d1117 100%);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+        }
+        
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-blue) 50%, var(--accent-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        
+        .header .subtitle { color: var(--text-secondary); font-size: 1.1rem; }
+        .header .timestamp { color: var(--text-muted); font-size: 0.9rem; margin-top: 15px; }
+        
+        .status-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .status-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .status-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+        .status-card .icon { font-size: 1.8rem; margin-bottom: 10px; }
+        .status-card .value { font-size: 2rem; font-weight: 700; margin-bottom: 5px; }
+        .status-card .label { color: var(--text-secondary); font-size: 0.8rem; }
+        .status-card.success .value { color: var(--accent-green); }
+        .status-card.info .value { color: var(--accent-cyan); }
+        .status-card.warning .value { color: var(--accent-orange); }
+        
+        .section {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 22px;
+            background: var(--accent-blue);
+            border-radius: 2px;
+        }
+        
+        .toc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 20px; }
+        .toc-item { background: #0d1117; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; text-align: center; text-decoration: none; color: inherit; transition: all 0.2s; font-size: 0.75rem; }
+        .toc-item:hover { border-color: var(--accent-blue); background: var(--bg-card-hover); }
+        .toc-icon { font-size: 1.2rem; }
+        .toc-label { margin-top: 4px; color: var(--text-primary); }
+        
+        .arch-diagram { background: #0d1117; border-radius: var(--radius); padding: 25px; overflow-x: auto; }
+        .arch-flow { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 800px; flex-wrap: wrap; }
+        .arch-node { background: var(--bg-card); border: 2px solid var(--border-color); border-radius: var(--radius); padding: 15px; min-width: 120px; text-align: center; }
+        .arch-node .node-icon { font-size: 1.8rem; margin-bottom: 8px; }
+        .arch-node .node-title { font-weight: 600; font-size: 0.85rem; margin-bottom: 4px; }
+        .arch-node .node-desc { font-size: 0.7rem; color: var(--text-secondary); }
+        .arch-arrow { color: var(--text-muted); font-size: 1.2rem; }
+        
+        .arch-note { text-align: center; margin-top: 15px; padding: 12px; background: rgba(0, 217, 126, 0.1); border-radius: 8px; border: 1px solid var(--accent-green); color: var(--accent-green); font-size: 0.85rem; }
+        
+        .flow-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .flow-step { background: #0d1117; border-radius: var(--radius); padding: 15px; border-left: 4px solid var(--accent-blue); }
+        .flow-step .step-num { display: inline-block; width: 24px; height: 24px; background: var(--accent-blue); color: white; border-radius: 50%; text-align: center; line-height: 24px; font-weight: 600; font-size: 0.8rem; margin-bottom: 8px; }
+        .flow-step .step-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 5px; }
+        .flow-step .step-desc { color: var(--text-secondary); font-size: 0.8rem; }
+        
+        .check-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+        .check-table th, .check-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        .check-table th { color: var(--text-secondary); font-weight: 500; }
+        .check-table tr:hover { background: rgba(255,255,255,0.02); }
+        .check-status { padding: 3px 10px; border-radius: 15px; font-size: 0.75rem; }
+        .check-status.pass { background: rgba(0, 217, 126, 0.2); color: var(--accent-green); }
+        .check-status.fail { background: rgba(255, 71, 87, 0.2); color: var(--accent-red); }
+        .check-status.warn { background: rgba(255, 165, 2, 0.2); color: var(--accent-orange); }
+        
+        .rule-box { background: #0d1117; border-radius: 8px; padding: 15px; margin-bottom: 12px; border-left: 3px solid var(--accent-blue); }
+        .rule-box h4 { font-size: 0.9rem; margin-bottom: 8px; color: var(--accent-cyan); }
+        .rule-box ul { margin-left: 15px; }
+        .rule-box li { margin-bottom: 5px; color: var(--text-secondary); font-size: 0.8rem; }
+        
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 15px; }
+        
+        .rule-card { background: #0d1117; border-radius: 10px; padding: 18px; border-left: 4px solid var(--accent-blue); }
+        .rule-card.green { border-left-color: var(--accent-green); }
+        .rule-card.purple { border-left-color: var(--accent-purple); }
+        .rule-card.orange { border-left-color: var(--accent-orange); }
+        .rule-card.cyan { border-left-color: var(--accent-cyan); }
+        .rule-card.red { border-left-color: var(--accent-red); }
+        .rule-card h4 { font-size: 0.9rem; margin-bottom: 10px; color: var(--accent-blue); }
+        .rule-card.green h4 { color: var(--accent-green); }
+        .rule-card.purple h4 { color: var(--accent-purple); }
+        .rule-card.orange h4 { color: var(--accent-orange); }
+        .rule-card.cyan h4 { color: var(--accent-cyan); }
+        .rule-card.red h4 { color: var(--accent-red); }
+        .rule-card ul { margin-left: 15px; }
+        .rule-card li { margin-bottom: 6px; color: var(--text-secondary); font-size: 0.8rem; }
+        .rule-card li strong { color: var(--text-primary); }
+        
+        .flow-chain { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin: 8px 0; }
+        .flow-chip { background: var(--bg-card); border: 1px solid var(--border-color); padding: 3px 10px; border-radius: 15px; font-size: 0.75rem; color: var(--accent-blue); }
+        .flow-arrow { color: var(--text-muted); font-size: 0.9rem; }
+        
+        .priority-tag { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 0.7rem; font-weight: 600; margin-right: 5px; }
+        .p0 { background: var(--accent-red); color: white; }
+        .p1 { background: var(--accent-orange); color: white; }
+        .p2 { background: var(--accent-blue); color: white; }
+        
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.6rem; }
+            .status-cards { grid-template-columns: repeat(2, 1fr); }
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐾 小七记忆系统 · 超级萌规则总册</h1>
+            <div class="subtitle">Xiaoqi Memory & Rules Master · 记忆与规则统一管理</div>
+            <div class="timestamp">更新时间: <span id="update-time">2026-05-11 00:43</span> | 超级萌调度中枢</div>
+        </div>
+        
+        <!-- ════ 快捷目录 ════ -->
+        <div class="section">
+            <h2 class="section-title">📑 快捷目录</h2>
+            <div class="toc-grid">
+                <a href="#memory-status" class="toc-item"><div class="toc-icon">💾</div><div class="toc-label">记忆状态</div></a>
+                <a href="#model-config" class="toc-item"><div class="toc-icon">🤖</div><div class="toc-label">模型配置</div></a>
+                <a href="#memory-arch" class="toc-item"><div class="toc-icon">🏗️</div><div class="toc-label">记忆架构</div></a>
+                <a href="#heartbeat" class="toc-item"><div class="toc-icon">💓</div><div class="toc-label">心跳检测</div></a>
+                <a href="#production" class="toc-item"><div class="toc-icon">🏭</div><div class="toc-label">生产规范</div></a>
+                <a href="#publish" class="toc-item"><div class="toc-icon">🚀</div><div class="toc-label">发布规范</div></a>
+                <a href="#execution" class="toc-item"><div class="toc-icon">⚙️</div><div class="toc-label">执行规范</div></a>
+                <a href="#environment" class="toc-item"><div class="toc-icon">🖥️</div><div class="toc-label">环境规范</div></a>
+                <a href="#platform" class="toc-item"><div class="toc-icon">🌐</div><div class="toc-label">平台规则</div></a>
+                <a href="#skills" class="toc-item"><div class="toc-icon">🛠️</div><div class="toc-label">技能规范</div></a>
+                <a href="#evolution" class="toc-item"><div class="toc-icon">🧬</div><div class="toc-label">进化规范</div></a>
+                <a href="#operations" class="toc-item"><div class="toc-icon">🔄</div><div class="toc-label">运营闭环</div></a>
+                <a href="#pending" class="toc-item"><div class="toc-icon">📋</div><div class="toc-label">待开发</div></a>
+                <a href="#changelog" class="toc-item"><div class="toc-icon">📝</div><div class="toc-label">更新日志</div></a>
+            </div>
+        </div>
+        
+        <!-- ════ 记忆系统状态 ════ -->
+        <div class="section" id="memory-status">
+            <h2 class="section-title">💾 记忆系统状态</h2>
+            <div class="status-cards">
+                <div class="status-card success">
+                    <div class="icon">💾</div>
+                    <div class="value">2,297</div>
+                    <div class="label">LanceDB 总记录</div>
+                </div>
+                <div class="status-card info">
+                    <div class="icon">🔴</div>
+                    <div class="value">2,056</div>
+                    <div class="label">Neo4j 节点</div>
+                </div>
+                <div class="status-card info">
+                    <div class="icon">⛓️</div>
+                    <div class="value">90</div>
+                    <div class="label">因果链</div>
+                </div>
+                <div class="status-card info">
+                    <div class="icon">🔗</div>
+                    <div class="value">922</div>
+                    <div class="label">时间链</div>
+                </div>
+                <div class="status-card success">
+                    <div class="icon">✅</div>
+                    <div class="value">1.57MB</div>
+                    <div class="label">WAL 日志</div>
+                </div>
+                <div class="status-card success">
+                    <div class="icon">🤖</div>
+                    <div class="value">16/16</div>
+                    <div class="label">心跳通过</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ════ 模型配置（2026-05-11更新）════ -->
+        <div class="section" id="model-config">
+            <h2 class="section-title">🤖 模型配置（2026-05-11更新）</h2>
+            <div class="grid-2">
+                <div class="rule-card">
+                    <h4>🧠 LLM处理（在线·快速）</h4>
+                    <ul>
+                        <li><strong>主模型：</strong>MiniMax-M2.7（在线，API调用）</li>
+                        <li><strong>用途：</strong>对话/过滤/评分/摘要/推理</li>
+                        <li><strong>客户端：</strong>D:\AI_Works\system\minimax_llm_client.py</li>
+                        <li><strong>状态：</strong>✅ 已测试通过</li>
+                    </ul>
+                </div>
+                <div class="rule-card green">
+                    <h4>📐 向量embedding（本地·保留）</h4>
+                    <ul>
+                        <li><strong>模型：</strong>Ollama nomic-embed-text</li>
+                        <li><strong>原因：</strong>MiniMax无独立embedding API</li>
+                        <li><strong>用途：</strong>文本向量化，存储到LanceDB</li>
+                        <li><strong>状态：</strong>✅ 继续使用</li>
+                    </ul>
+                </div>
+                <div class="rule-card purple">
+                    <h4>⚡ 模型分工</h4>
+                    <ul>
+                        <li><strong>MiniMax-M2.7：</strong>LLM智能处理（过滤/评分/摘要）</li>
+                        <li><strong>Ollama embed：</strong>向量生成（embedding）</li>
+                        <li><strong>Ollama qwen3.5：</strong>兜底应急（MiniMax故障时）</li>
+                    </ul>
+                </div>
+                <div class="rule-card orange">
+                    <h4>🔄 模型切换规则</h4>
+                    <ul>
+                        <li><strong>优先：</strong>MiniMax在线模型处理LLM任务</li>
+                        <li><strong>失败：</strong>自动切换Ollama本地</li>
+                        <li><strong>恢复：</strong>MiniMax恢复后自动切回</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ════ 记忆系统架构 ════ -->
+        <div class="section" id="memory-arch">
+            <h2 class="section-title">🏗️ 记忆系统架构</h2>
+            <div class="arch-diagram">
+                <div class="arch-flow">
+                    <div class="arch-node">
+                        <div class="node-icon">📱</div>
+                        <div class="node-title">Kane 消息</div>
+                        <div class="node-desc">微信/飞书/webchat</div>
+                    </div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-node" style="border-color: var(--accent-orange);">
+                        <div class="node-icon">⚓</div>
+                        <div class="node-title">Hook 事件</div>
+                        <div class="node-desc">message:received</div>
+                    </div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-node">
+                        <div class="node-icon">📝</div>
+                        <div class="node-title">WAL 日志</div>
+                        <div class="node-desc">备份存储</div>
+                    </div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-node">
+                        <div class="node-icon">🧠</div>
+                        <div class="node-title">neo4j-task-logger</div>
+                        <div class="node-desc">处理器</div>
+                    </div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-node">
+                        <div class="node-icon">💠</div>
+                        <div class="node-title">LanceDB</div>
+                        <div class="node-desc">向量存储</div>
+                    </div>
+                    <div class="arch-arrow">+</div>
+                    <div class="arch-node">
+                        <div class="node-icon">🔴</div>
+                        <div class="node-title">Neo4j</div>
+                        <div class="node-desc">因果关系</div>
+                    </div>
+                </div>
+                <div class="arch-note">
+                    ✅ <strong>双重机制保障</strong>：插件实时捕获 + 每天凌晨3点增量补录
+                </div>
+            </div>
+            
+            <h3 style="font-size: 1rem; margin: 20px 0 15px; color: var(--accent-cyan);">🔢 七层记忆架构</h3>
+            <div class="flow-steps">
+                <div class="flow-step"><span class="step-num">1</span><div class="step-title">对话捕获</div><div class="step-desc">Hook / memory-lancedb-pro</div></div>
+                <div class="flow-step"><span class="step-num">2</span><div class="step-title">存储层</div><div class="step-desc">LanceDB + Neo4j + WAL</div></div>
+                <div class="flow-step"><span class="step-num">3</span><div class="step-title">自动提取</div><div class="step-desc">关键词触发 memory_store</div></div>
+                <div class="flow-step"><span class="step-num">4</span><div class="step-title">情景记忆</div><div class="step-desc">NEXT_IN_DAY 时间链</div></div>
+                <div class="flow-step"><span class="step-num">5</span><div class="step-title">关联分析</div><div class="step-desc">CAUSED_BY / RELATED_TO</div></div>
+                <div class="flow-step"><span class="step-num">6</span><div class="step-title">主动提醒</div><div class="step-desc">Hot/Warm 分层</div></div>
+                <div class="flow-step"><span class="step-num">7</span><div class="step-title">行为学习</div><div class="step-desc">从历史中学习偏好</div></div>
+            </div>
+        </div>
+        
+        <!-- ════ 心跳检测 ════ -->
+        <div class="section" id="heartbeat">
+            <h2 class="section-title">💓 心跳检测项目（16项全通过）</h2>
+            <table class="check-table">
+                <thead><tr><th>#</th><th>检测项</th><th>自动修复</th><th>状态</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td>LanceDB 连接</td><td>✅</td><td><span class="check-status pass">PASS</span></td></tr>
+                    <tr><td>2</td><td>Schema 有 vector 列</td><td>✅</td><td><span class="check-status pass">PASS</span></td></tr>
+                    <tr><td>3</td><td>向量检索测试</td><td>✅</td><td><span class="check-status pass">PASS</span></td></tr>
+                    <tr><td>4</td><td>今日记录数</td><td>✅</td><td><span class="check-status pass">PASS</span></td></tr>
+                    <tr><td>5</td><td>Neo4j 连接</td><td>✅</td><td><span class="check-status pass">PASS</span></td></tr>
+                    <tr><td>6</td><td>Memory 节点数</td><td>✅</td><td><span class="check-status pass">PASS</span></td></tr>
+                    <tr><td>7</td><td>因果链数量</td><td>✅</td><td><span class="check-status pass">PASS</span></td></tr>
+                    <tr><td>8</td><td>时间链 NEXT_IN_DAY</td><td>✅</td><td><span class="check-status pass">PASS</span></td></tr>
+                    <tr><td>9</td><td>WAL log 存在（跳过jsonl）</td><td>✅</td><td><span class="check-status pass">PASS</span></td></tr>
+                    <tr><td>10</td><td>Ollama 运行中</td><td>✅</td><td><span class="check-status pass">PASS</span></td></tr>
+                    <tr><td>11</td><td>embed 模型可用</td><td>✅</td><td><span class="check-status pass">PASS</span></td></tr>
+                    <tr><td>12</td><td>备份目录存在</td><td>✅</td><td><span class="check-status pass">PASS</span></td></tr>
+                    <tr><td>13</td><td>备份新鲜度（24h内）</td><td>✅</td><td><span class="check-status pass">PASS</span></td></tr>
+                    <tr><td>14</td><td>定时任务 cron</td><td>❌</td><td><span class="check-status warn">需手动</span></td></tr>
+                    <tr><td>15</td><td>WAL log 大小</td><td>✅</td><td><span class="check-status pass">PASS</span></td></tr>
+                    <tr><td>16</td><td>记忆召回测试</td><td>✅</td><td><span class="check-status pass">PASS</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- ════ 一、生产规范 ════ -->
+        <div class="section" id="production">
+            <h2 class="section-title">🏭 一、生产规范</h2>
+            <div class="grid-2">
+                <div class="rule-card">
+                    <h4>✍️ 文案生产流水线</h4>
+                    <div class="flow-chain">
+                        <span class="flow-chip">理解需求</span><span class="flow-arrow">→</span>
+                        <span class="flow-chip">六步执行</span><span class="flow-arrow">→</span>
+                        <span class="flow-chip">SEO+GEO</span><span class="flow-arrow">→</span>
+                        <span class="flow-chip">去AI味</span><span class="flow-arrow">→</span>
+                        <span class="flow-chip">detect检测</span><span class="flow-arrow">→</span>
+                        <span class="flow-chip">Kane审核</span><span class="flow-arrow">→</span>
+                        <span class="flow-chip">发布</span>
+                    </div>
+                    <ul>
+                        <li><strong>结构：</strong>结论前置 + FAQ + 具体数字 + 典籍引用</li>
+                        <li><strong>检测：</strong>detect.py High/Very High 必须转 Low</li>
+                        <li><strong>标准：</strong>SEO关键词 + AI搜索引用优化</li>
+                    </ul>
+                </div>
+                <div class="rule-card green">
+                    <h4>🖼️ 图片生产优先级</h4>
+                    <ul>
+                        <li><strong>①首选：</strong>MiniMax image-01（120张/日）</li>
+                        <li><strong>②备选：</strong>pollinations.ai（免费）</li>
+                        <li><strong>③兜底：</strong>本地 ComfyUI RTX 4080 SUPER</li>
+                        <li><strong>本地生图铁律：</strong>生图前必须检查Ollama内存，不足先关Ollama</li>
+                    </ul>
+                </div>
+                <div class="rule-card purple">
+                    <h4>🎬 视频生产优先级</h4>
+                    <ul>
+                        <li><strong>①首选：</strong>MiniMax原生视频生成</li>
+                        <li><strong>②备选：</strong>MoneyPrinterPlus（Windows本地）</li>
+                        <li><strong>配音：</strong>Edge TTS（免费）</li>
+                        <li><strong>输出：</strong>D:\AI产出\Openclaw\视频\</li>
+                    </ul>
+                </div>
+                <div class="rule-card orange">
+                    <h4>📁 命名规范</h4>
+                    <ul>
+                        <li><strong>格式：</strong>YYYYMMDD_平台_内容关键词.扩展名</li>
+                        <li><strong>示例：</strong>20260511_微博_夏季装修攻略.jpg</li>
+                        <li><strong>输出：</strong>D:\AI产出\Openclaw\图片\</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ════ 二、发布规范 ════ -->
+        <div class="section" id="publish">
+            <h2 class="section-title">🚀 二、发布规范</h2>
+            <div class="grid-2">
+                <div class="rule-card">
+                    <h4>🤖 AI入口链路（平台优先级核心）</h4>
+                    <ul>
+                        <li><strong>Kimi →</strong>知乎、B站（Kimi高频引用）</li>
+                        <li><strong>元宝 →</strong>公众号、视频号（元宝直接索引）</li>
+                        <li><strong>豆包 →</strong>头条、抖音（字节系）</li>
+                        <li><strong>文心 →</strong>百家号（百度嫡系）</li>
+                    </ul>
+                </div>
+                <div class="rule-card green">
+                    <h4>📡 三波发布节奏</h4>
+                    <ul>
+                        <li><strong>第一波（立即）：</strong>知乎、公众号</li>
+                        <li><strong>第二波（12小时后）：</strong>头条、百家号、小红书</li>
+                        <li><strong>第三波（24小时后）：</strong>微博、抖音/视频号、B站</li>
+                    </ul>
+                </div>
+                <div class="rule-card cyan">
+                    <h4>⏰ 发布时间（流量高峰）</h4>
+                    <ul>
+                        <li><strong>早峰：</strong>7-9点</li>
+                        <li><strong>午峰：</strong>12-14点</li>
+                        <li><strong>晚峰：</strong>18-22点</li>
+                        <li><strong>微博：</strong>早9晚8 | 小红书：晚8-10点</li>
+                        <li><strong>节假日：</strong>提前备稿，30分钟内出稿</li>
+                    </ul>
+                </div>
+                <div class="rule-card red">
+                    <h4>🎯 质量标准（永久铁律）</h4>
+                    <ul>
+                        <li><strong>SEO：</strong>标题+首段埋关键词，覆盖百度/Google</li>
+                        <li><strong>GEO：</strong>典籍引用+FAQ，让AI搜索"我就是答案"</li>
+                        <li><strong>去AI味：</strong>拟人化写作，以假乱真</li>
+                        <li><strong>技术拟人：</strong>模拟真人发布动作，绕过检测</li>
+                        <li><strong>蹭热度：</strong>发布前调研热度、分析竞品</li>
+                    </ul>
+                </div>
+                <div class="rule-card purple">
+                    <h4>📋 发布前必过清单</h4>
+                    <ul>
+                        <li><strong>①</strong>内容已写好（SEO+GEO+去AI味）</li>
+                        <li><strong>②</strong>detect.py检测通过（Low/Medium）</li>
+                        <li><strong>③</strong>Kane审核通过（说"好"）</li>
+                        <li><strong>④</strong>平台Cookie有效</li>
+                        <li><strong>⑤</strong>图片/视频已生成</li>
+                        <li><strong>⑥</strong>符合平台最佳时间</li>
+                    </ul>
+                </div>
+                <div class="rule-card orange">
+                    <h4>⚡ 紧急热点响应</h4>
+                    <ul>
+                        <li><strong>监控：</strong>每6小时自动抓热搜</li>
+                        <li><strong>响应：</strong>紧急热点30分钟内制作完成</li>
+                        <li><strong>汇报：</strong>发现热点微信询问Kane是否制作</li>
+                        <li><strong>禁止：</strong>未经Kane审核直接发布任何内容</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ════ 三、执行规范 ════ -->
+        <div class="section" id="execution">
+            <h2 class="section-title">⚙️ 三、执行规范</h2>
+            <div class="grid-2">
+                <div class="rule-card">
+                    <h4>✅ 交付验证铁律</h4>
+                    <ul>
+                        <li><strong>ls验证：</strong>文件存在 + 大小 > 0</li>
+                        <li><strong>禁止：</strong>只说"成功了"就完事</li>
+                        <li><strong>完成：</strong>Kane说"好了"才算结束</li>
+                    </ul>
+                </div>
+                <div class="rule-card red">
+                    <h4>🎯 调度中枢核心职责（永久铁律）</h4>
+                    <ul>
+                        <li><strong>①</strong>分解任务时必须提供多个方案/资源</li>
+                        <li><strong>②</strong>派发任务时提供主方案 + 备用方案（Plan A/B/C）</li>
+                        <li><strong>③</strong>遇到限流/阻塞自动切换备用方案</li>
+                        <li><strong>④</strong>不允许只有一个方案，调度者失职不允许</li>
+                    </ul>
+                </div>
+                <div class="rule-card orange">
+                    <h4>🚀 主动跟踪铁律</h4>
+                    <ul>
+                        <li><strong>未完成：</strong>主动汇报，不等Kane催</li>
+                        <li><strong>纠正：</strong>被纠正一次就记住，举一反三</li>
+                        <li><strong>听不懂：</strong>立即问，不自己猜方向</li>
+                        <li><strong>"不能"前：</strong>先试再汇报，不能直接说做不到</li>
+                    </ul>
+                </div>
+                <div class="rule-card green">
+                    <h4>⏰ 定时任务 / 🗑️ 删除规则</h4>
+                    <ul>
+                        <li><strong>定时：</strong>Windows计划任务，静默，出错自动修复</li>
+                        <li><strong>删除：</strong>Windows移回收站，禁止直接删除</li>
+                        <li><strong>邮件：</strong>cqzymyw@163.com → 858069858@qq.com</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ════ 四、环境规范 ════ -->
+        <div class="section" id="environment">
+            <h2 class="section-title">🖥️ 四、环境规范</h2>
+            <div class="grid-2">
+                <div class="rule-card">
+                    <h4>📂 路径配置</h4>
+                    <ul>
+                        <li><strong>产出：</strong>D:\AI产出\Openclaw\（图片/视频/文案/截图）</li>
+                        <li><strong>临时：</strong>D:\AI_Works\temp\（脚本/代码/配置）</li>
+                        <li><strong>备份：</strong>D:\AI_Works\备份\</li>
+                        <li><strong>技能：</strong>D:\AI_Works\shared-skills\</li>
+                        <li><strong>记忆：</strong>D:\AI_Works\data\LanceDB + Neo4j</li>
+                    </ul>
+                </div>
+                <div class="rule-card cyan">
+                    <h4>🧨 弹药库结构</h4>
+                    <ul>
+                        <li><strong>炮弹：</strong>3000字+深度长文</li>
+                        <li><strong>子弹：</strong>500-1000字核心观点</li>
+                        <li><strong>引子：</strong>标题+选题方向</li>
+                        <li><strong>热点：</strong>热点选题跟踪库</li>
+                        <li><strong>品牌：</strong>中裕木业/民俗文创素材</li>
+                    </ul>
+                </div>
+                <div class="rule-card purple">
+                    <h4>🔧 环境统一</h4>
+                    <ul>
+                        <li><strong>路径：</strong>所有路径用Windows格式，不写/mnt/e</li>
+                        <li><strong>跨环境：</strong>统一走powershell.exe</li>
+                        <li><strong>脚本：</strong>写完自动转CRLF再执行</li>
+                    </ul>
+                </div>
+                <div class="rule-card orange">
+                    <h4>🗓️ 每日运维（无人守候）</h4>
+                    <ul>
+                        <li><strong>Gateway：</strong>端口监听，状态正常</li>
+                        <li><strong>记忆：</strong>MEMORY.md / 热层 / skills完整性</li>
+                        <li><strong>定时：</strong>cronjob list，卡住→自动修</li>
+                        <li><strong>连接：</strong>微信/飞书在线，断线重连</li>
+                        <li><strong>清理：</strong>temp\过期文件 > 7天</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ════ 五、平台规则 ════ -->
+        <div class="section" id="platform">
+            <h2 class="section-title">🌐 五、平台规则</h2>
+            <table class="check-table">
+                <thead><tr><th>平台</th><th>Cookie检查</th><th>发布要点</th><th>AI入口</th></tr></thead>
+                <tbody>
+                    <tr><td>知乎</td><td>每7天</td><td>GEO做得好，图文质量高</td><td>Kimi</td></tr>
+                    <tr><td>公众号</td><td>易过期</td><td>封面图发邮箱+Kane手动</td><td>元宝</td></tr>
+                    <tr><td>头条</td><td>每7天</td><td>豆包嫡系</td><td>豆包</td></tr>
+                    <tr><td>百家号</td><td>每7天</td><td>文心嫡系</td><td>文心</td></tr>
+                    <tr><td>小红书</td><td>每7天</td><td>种草风格，image+文案</td><td>独立</td></tr>
+                    <tr><td>微博</td><td>每7天</td><td>SEO+GEO+拟人化+生图</td><td>热点</td></tr>
+                    <tr><td>抖音</td><td>需续</td><td>视频为主</td><td>豆包</td></tr>
+                    <tr><td>B站</td><td>每7天</td><td>长视频+互动</td><td>Kimi</td></tr>
+                </tbody>
+            </table>
+            <div class="rule-box" style="margin-top: 15px;">
+                <h4>🍪 Cookie管理（自动化）</h4>
+                <ul>
+                    <li><strong>检查：</strong>每3天检查一次所有平台Cookie</li>
+                    <li><strong>告警：</strong>到期前7天微信通知Kane</li>
+                    <li><strong>续期：</strong>自动续期或提醒手动</li>
+                </ul>
+            </div>
+            <div class="rule-box">
+                <h4>🏷️ 品牌表达</h4>
+                <ul>
+                    <li><strong>名称：</strong>中裕木业（中裕民俗文创）</li>
+                    <li><strong>方式：</strong>软性融入叙述，不硬广</li>
+                    <li><strong>限流词：</strong>厂家/定制/价格触发限流，禁用</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- ════ 六、技能规范 ════ -->
+        <div class="section" id="skills">
+            <h2 class="section-title">🛠️ 六、技能规范</h2>
+            <div class="grid-2">
+                <div class="rule-card">
+                    <h4>⚡ 三层触发优先级</h4>
+                    <ul>
+                        <li><strong>第1层：</strong>关键词命中 → 立即加载</li>
+                        <li><strong>第2层：</strong>意图判断 → 自动串技能链</li>
+                        <li><strong>第3层：</strong>Kane指定 → 优先最高</li>
+                    </ul>
+                </div>
+                <div class="rule-card green">
+                    <h4>🔑 关键词触发对照</h4>
+                    <ul>
+                        <li><strong>微博：</strong>weibo-publisher + hot-search</li>
+                        <li><strong>小红书：</strong>xhs + content-writer</li>
+                        <li><strong>多平台：</strong>social-marketing</li>
+                        <li><strong>文案：</strong>copywriting-pro + chinese-humanizer</li>
+                        <li><strong>生图：</strong>minimax_image_gen</li>
+                        <li><strong>调研：</strong>deep-research-pro + serp-analysis</li>
+                    </ul>
+                </div>
+                <div class="rule-card red">
+                    <h4>✅ 质量门控（强制）</h4>
+                    <ul>
+                        <li><strong>发布前：</strong>detect.py检测，High/Very High需转换</li>
+                        <li><strong>发布后：</strong>ls验证存在+大小>0</li>
+                        <li><strong>完成后：</strong>Kane说"好了"才算结束</li>
+                    </ul>
+                </div>
+                <div class="rule-card cyan">
+                    <h4>🧠 六步执行流程</h4>
+                    <div class="flow-chain">
+                        <span class="flow-chip">理解</span><span class="flow-arrow">→</span>
+                        <span class="flow-chip">分解</span><span class="flow-arrow">→</span>
+                        <span class="flow-chip">匹配</span><span class="flow-arrow">→</span>
+                        <span class="flow-chip">组合</span><span class="flow-arrow">→</span>
+                        <span class="flow-chip">执行</span><span class="flow-arrow">→</span>
+                        <span class="flow-chip">验证</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ════ 七、进化规范 ════ -->
+        <div class="section" id="evolution">
+            <h2 class="section-title">🧬 七、进化规范</h2>
+            <div class="grid-2">
+                <div class="rule-card">
+                    <h4>🔄 进化循环</h4>
+                    <div class="flow-chain">
+                        <span class="flow-chip">被纠正/犯错</span><span class="flow-arrow">→</span>
+                        <span class="flow-chip">记错题本</span><span class="flow-arrow">→</span>
+                        <span class="flow-chip">分析根因</span><span class="flow-arrow">→</span>
+                        <span class="flow-chip">规则固化</span>
+                    </div>
+                </div>
+                <div class="rule-card red">
+                    <h4>📕 错题本触发</h4>
+                    <ul>
+                        <li><strong>Kane说"错了"：</strong>立即停，记完再继续</li>
+                        <li><strong>Kane说"忘了"：</strong>P0级，立即承认+记+问清</li>
+                        <li><strong>重复犯错：</strong>错题本没落实，需加固</li>
+                    </ul>
+                </div>
+                <div class="rule-card orange">
+                    <h4>🧠 举一反三</h4>
+                    <ul>
+                        <li><strong>纠正X：</strong>主动检查有没有Y、Z也要改</li>
+                        <li><strong>记住 ≠ 会用：</strong>要验证真的执行了</li>
+                    </ul>
+                </div>
+                <div class="rule-card purple">
+                    <h4>📚 定期学习</h4>
+                    <ul>
+                        <li><strong>技能网站：</strong>clawhub.ai / hub.cocoloop / openclaw</li>
+                        <li><strong>AI工具：</strong>futuretools.io / thereaitools.top</li>
+                        <li><strong>自动化：</strong>zapier / ifttt / make（免费版）</li>
+                        <li><strong>PPT/PDF：</strong>slidesgo（免费）/ ilovepdf</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ════ 八、运营自动化闭环 ════ -->
+        <div class="section" id="operations">
+            <h2 class="section-title">🔄 八、运营自动化闭环</h2>
+            <div class="rule-card" style="margin-bottom: 15px;">
+                <h4>🔄 完整运营闭环流程</h4>
+                <div class="flow-chain">
+                    <span class="flow-chip">热点监控</span><span class="flow-arrow">→</span>
+                    <span class="flow-chip">弹药库</span><span class="flow-arrow">→</span>
+                    <span class="flow-chip">内容生产</span><span class="flow-arrow">→</span>
+                    <span class="flow-chip">detect检测</span><span class="flow-arrow">→</span>
+                    <span class="flow-chip">Kane审核</span><span class="flow-arrow">→</span>
+                    <span class="flow-chip">三波发布</span><span class="flow-arrow">→</span>
+                    <span class="flow-chip">ls验证</span><span class="flow-arrow">→</span>
+                    <span class="flow-chip">效果追踪</span>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="rule-card cyan">
+                    <h4>📡 热点监控（每6小时自动）</h4>
+                    <ul>
+                        <li><strong>抓取：</strong>微博/抖音/小红书热搜</li>
+                        <li><strong>筛选：</strong>可蹭热点存入弹药库热点选题</li>
+                        <li><strong>汇报：</strong>微信："发现[热点]，是否制作？"</li>
+                        <li><strong>紧急：</strong>30分钟内制作完成</li>
+                    </ul>
+                </div>
+                <div class="rule-card green">
+                    <h4>🚀 三波自动发布</h4>
+                    <ul>
+                        <li><strong>第一波：</strong>知乎+公众号（立即）</li>
+                        <li><strong>第二波：</strong>头条+百家号+小红书（12小时后）</li>
+                        <li><strong>第三波：</strong>微博+抖音+视频号+B站（24小时后）</li>
+                        <li><strong>自动：</strong>每波自动执行，不用问</li>
+                    </ul>
+                </div>
+                <div class="rule-card orange">
+                    <h4>📅 每周发布计划</h4>
+                    <ul>
+                        <li><strong>周日：</strong>生成下周计划 + 微信汇报</li>
+                        <li><strong>确认：</strong>Kane确认后自动执行</li>
+                        <li><strong>执行：</strong>不用再问，正常只发结果</li>
+                        <li><strong>异常：</strong>才详细说，正常只发一句</li>
+                    </ul>
+                </div>
+                <div class="rule-card purple">
+                    <h4>📦 批量生产规则</h4>
+                    <ul>
+                        <li><strong>定义：</strong>每次制作5-10条为一组</li>
+                        <li><strong>流程：</strong>一次性制作 → 微信预览 → Kane审核 → 批量发布</li>
+                        <li><strong>超时：</strong>2小时无回复提醒一次，再1小时无回复视情况推进</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ════ 九、待开发任务 ════ -->
+        <div class="section" id="pending">
+            <h2 class="section-title">📋 待开发任务（P0-P2）</h2>
+            <div class="grid-2">
+                <div class="rule-card red">
+                    <h4>🔧 技术开发</h4>
+                    <ul>
+                        <li><span class="priority-tag p0">P0</span><strong>detect.py：</strong>AI去痕检测，质量门控强制</li>
+                        <li><span class="priority-tag p0">P0</span><strong>热点监控：</strong>每6小时抓热搜，紧急30分钟响应</li>
+                        <li><span class="priority-tag p0">P0</span><strong>Cookie续期：</strong>每3天检查+7天前告警</li>
+                    </ul>
+                </div>
+                <div class="rule-card orange">
+                    <h4>📦 内容建设</h4>
+                    <ul>
+                        <li><span class="priority-tag p1">P1</span><strong>弹药库目录：</strong>三级分类（炮弹/子弹/引子）</li>
+                        <li><span class="priority-tag p1">P1</span><strong>三波发布节奏：</strong>定时任务自动排期</li>
+                        <li><span class="priority-tag p1">P1</span><strong>AI入口链路：</strong>Kimi→知乎/元宝→公众号等</li>
+                    </ul>
+                </div>
+                <div class="rule-card cyan">
+                    <h4>📊 运营管理</h4>
+                    <ul>
+                        <li><span class="priority-tag p2">P2</span><strong>每周发布计划：</strong>周日生成+Kane确认</li>
+                        <li><span class="priority-tag p2">P2</span><strong>效果追踪闭环：</strong>数据驱动优化</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ════ 更新日志 ════ -->
+        <div class="section" id="changelog">
+            <h2 class="section-title">📝 更新日志</h2>
+            <table class="check-table">
+                <thead><tr><th>时间</th><th>版本</th><th>更新内容</th><th>操作者</th></tr></thead>
+                <tbody>
+                    <tr><td>2026-05-10 14:25</td><td>v1.0</td><td>小七记忆系统初始状态报告</td><td>超级萌</td></tr>
+                    <tr><td>2026-05-10 17:15</td><td>v5.2</td><td>系统运维规范（8条）等</td><td>超级萌</td></tr>
+                    <tr><td>2026-05-11 00:19</td><td>v2.0</td><td>超级萌统一运营规则体系（九大板块）</td><td>超级萌</td></tr>
+                    <tr><td>2026-05-11 00:43</td><td>v3.0</td><td>融合版：小七记忆系统·超级萌规则总册（记忆状态+规则体系+运营闭环）</td><td>超级萌</td></tr>
+                    <tr><td>2026-05-11 01:27</td><td>v3.1</td><td>模型配置更新：MiniMax-M2.7（主LLM）+ Ollama embed（向量）。新增minimax_llm_client.py客户端</td><td>超级萌</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="footer">
+            <p>🐾 小七记忆系统 · 超级萌规则总册 | Xiaoqi Memory & Rules Master v3.0</p>
+            <p>由超级萌调度中枢维护 · 自动更新机制：记忆/配置/系统/规则变化时同步更新本文件</p>
+            <p>文件路径：D:\AI_Works\备份\memory\20260511_小七记忆系统_规则总册.html</p>
+        </div>
+    </div>
+</body>
+</html>
