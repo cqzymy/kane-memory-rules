@@ -561,10 +561,22 @@
                         <li><strong>脚本：</strong>写完自动转CRLF再执行</li>
                     </ul>
                 </div>
+                <h4>🗄️ Watchdog V10（网关守护）</h4>
+                    <ul>
+                        <li><strong>Scheduled Task：</strong>OpenClaw Gateway（不是"OpenClaw Gateway Ready"）</li>
+                        <li><strong>检测方式：</strong>Scheduled Task存在 + watchdog_v10.log无ERROR + Gateway端口18789响应</li>
+                        <li><strong>心跳检测：</strong>每12秒检查一次Gateway健康状态（基础检测+RPC检测）</li>
+                        <li><strong>Deep-Recovery：</strong>5次连续失败后Restore-GoldenBackup恢复配置</li>
+                        <li><strong>启动前预检（v3.2修复）：</strong>Start-Gateway前先检查配置有效性，无效则立即恢复黄金备份</li>
+                        <li><strong>黄金备份：</strong>C:\Users\85806\.openclaw\backups\golden\openclaw.golden.20260511-214608.json</li>
+                        <li><strong>日志：</strong>C:\Users\85806\.openclaw\logs\watchdog_v10.log</li>
+                    </ul>
+                </div>
                 <div class="rule-card orange">
                     <h4>🗓️ 每日运维（无人守候）</h4>
                     <ul>
                         <li><strong>Gateway：</strong>端口监听，状态正常</li>
+                        <li><strong>Watchdog：</strong>运行正常（Scheduled Task + 日志无ERROR）</li>
                         <li><strong>记忆：</strong>MEMORY.md / 热层 / skills完整性</li>
                         <li><strong>定时：</strong>cronjob list，卡住→自动修</li>
                         <li><strong>连接：</strong>微信/飞书在线，断线重连</li>
@@ -789,6 +801,8 @@
                     <tr><td>2026-05-11 00:19</td><td>v2.0</td><td>超级萌统一运营规则体系（九大板块）</td><td>超级萌</td></tr>
                     <tr><td>2026-05-11 00:43</td><td>v3.0</td><td>融合版：小七记忆系统·超级萌规则总册（记忆状态+规则体系+运营闭环）</td><td>超级萌</td></tr>
                     <tr><td>2026-05-11 01:27</td><td>v3.1</td><td>模型配置更新：MiniMax-M2.7（主LLM）+ Ollama embed（向量）。新增minimax_llm_client.py客户端</td><td>超级萌</td></tr>
+                    <tr><td>2026-05-11 21:46</td><td>v3.2</td><td>Watchdog V10缺陷修复：启动前先检查配置有效性，无效则立即用黄金备份恢复。黄金备份已同步。Watchdog检测已加入心跳自检（HEARTBEAT.md）</td><td>超级萌</td></tr>
+                    <tr><td>2026-05-11 21:56</td><td>v3.3</td><td>Watchdog V10分析结论：运行正常，非循环重启问题，Gateway曾DOWN在等待恢复属于正常行为。心跳检测已加入Watchdog五项检测</td><td>超级萌</td></tr>
                 </tbody>
             </table>
         </div>
